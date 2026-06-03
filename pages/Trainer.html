@@ -8,15 +8,34 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Raleway:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
-
-  <link rel="stylesheet" href="Trainer.css">
+  <link rel="stylesheet" href="../styles/base.css">
+  <link rel="stylesheet" href="../styles/home.css">
+  <link rel="stylesheet" href="../styles/Trainer.css">
 </head>
 
 <body>
 
-<header>
-  <h1>Meet Our Trainers</h1>
+<header id="navbar">
+  <nav class="nav-container">
+    <a href="../Index.html" class="nav-logo">
+      <span class="logo-icon">S</span>
+      <span class="logo-text">Stamina <strong>GYM</strong></span>
+    </a>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="../Index.html" class="nav-link">Home</a></li>
+      <li><a href="aboutus.html" class="nav-link">About</a></li>
+      <li><a href="scheduleClasses.html" class="nav-link">Classes</a></li>
+      <li><a href="membership.html" class="nav-link">Membership</a></li>
+      <li><a href="Trainer.html" class="nav-link">Trainers</a></li>
+      <li><a href="workout.html" class="nav-link">Work Out</a></li>
+      <li><a href="shop.html" class="nav-link">Store</a></li>
+      <li><a href="contact.html" class="nav-link">Contact</a></li>
+      <li><a href="dashboard.html" class="nav-link nav-cta">Join Now</a></li>
+    </ul>
+  </nav>
 </header>
+
+<main>
 
 <div class="filters">
   <button data-filter="all">All</button>
@@ -29,7 +48,7 @@
 <section class="trainers-grid">
 
   <div class="trainer-card" data-category="strength">
-    <img src="images/trainer1.jpg" alt="Trainer">
+    <img src="../images/trainer1.jpg" alt="Trainer">
     <h3>John Doe</h3>
 
 <div class="badges">
@@ -45,7 +64,7 @@
   </div>
 
   <div class="trainer-card" data-category="yoga">
-    <img src="images/trainer2.jpg" alt="Trainer">
+    <img src="../images/trainer2.jpg" alt="Trainer">
     <h3>Jane Smith</h3>
 
 <div class="badges">
@@ -61,7 +80,7 @@
   </div>
 
   <div class="trainer-card" data-category="cardio">
-    <img src="images/trainer3.jpg" alt="Trainer">
+    <img src="../images/trainer3.jpg" alt="Trainer">
     <h3>Mike Johnson</h3>
 
 <div class="badges">
@@ -77,7 +96,7 @@
   </div>
 
   <div class="trainer-card" data-category="strength">
-    <img src="images/trainer4.jpg" alt="Trainer">
+    <img src="../images/trainer4.jpg" alt="Trainer">
     <h3>Emma Wilson</h3>
 
 <div class="badges">
@@ -93,7 +112,7 @@
   </div>
 
   <div class="trainer-card" data-category="yoga">
-    <img src="images/trainer5.jpg" alt="Trainer">
+    <img src="../images/trainer5.jpg" alt="Trainer">
     <h3>Sum Tin-wong</h3>
 
 <div class="badges">
@@ -109,7 +128,7 @@
   </div>
 
   <div class="trainer-card" data-category="cardio">
-    <img src="images/trainer6.jpg" alt="Trainer">
+    <img src="../images/trainer6.jpg" alt="Trainer">
     <h3>Seo Min-jun</h3>
 
 <div class="badges">
@@ -125,7 +144,7 @@
   </div>
 
   <div class="trainer-card" data-category="nutrition">
-    <img src="images/trainer7.jpg" alt="Trainer">
+    <img src="../images/trainer7.jpg" alt="Trainer">
     <h3>Pedro</h3>
 
 <div class="badges">
@@ -141,7 +160,7 @@
   </div>
 
   <div class="trainer-card" data-category="nutrition">
-    <img src="images/trainer8.jpg" alt="Trainer">
+    <img src="../images/trainer8.jpg" alt="Trainer">
     <h3>Maria Fernanda Dolores</h3>
 
 <div class="badges">
@@ -157,7 +176,7 @@
   </div>
 
   <div class="trainer-card" data-category="strength">
-    <img src="images/trainer9.jpg" alt="Trainer">
+    <img src="../images/trainer9.jpg" alt="Trainer">
     <h3>Pirro Meta</h3>
 
 <div class="badges">
@@ -178,7 +197,7 @@
   <div class="spotlight-content">
     <h2>Trainer of the Month</h2>
     <div class="spotlight-card">
-      <img src="images/trainer5.jpg" alt="Featured">
+      <img src="../images/trainer5.jpg" alt="Featured">
       <div class="spotlight-text">
         <h3>Sum Tin-wong</h3>
         <p>"Transforming lives through movement."</p>
@@ -227,7 +246,9 @@
   </div>
 </div>
 
-<script src="Trainer.js"></script>
+</main>
+<script src="../scripts/auth.js"></script>
+<script src="../scripts/Trainer.js"></script>
 
 </body>
 </html>

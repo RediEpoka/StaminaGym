@@ -14,13 +14,10 @@ body {
   font-family: var(--font-body);
   background: var(--color-bg);
   color: var(--color-text);
+  padding-top: 80px;
   margin: 0;
 }
 
-header {
-  text-align: center;
-  padding: 2rem;
-}
 
 .checkout-section {
   display: grid;

@@ -1,0 +1,45 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\Macintoks\\Desktop\\StaminaGym\\StaminaGYM.API\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{386EA284-9B1B-4AFB-A1EB-E2A9ACD10BEC}|StaminaGYM.API\\StaminaGYM.API.csproj|c:\\users\\macintoks\\desktop\\staminagym\\staminagym.api\\staminagym.api\\properties\\launchsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{386EA284-9B1B-4AFB-A1EB-E2A9ACD10BEC}|StaminaGYM.API\\StaminaGYM.API.csproj|solutionrelative:staminagym.api\\properties\\launchsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 1,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedHeight": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "launchSettings.json",
+              "DocumentMoniker": "C:\\Users\\Macintoks\\Desktop\\StaminaGym\\StaminaGYM.API\\StaminaGYM.API\\Properties\\launchSettings.json",
+              "RelativeDocumentMoniker": "StaminaGYM.API\\Properties\\launchSettings.json",
+              "ToolTip": "C:\\Users\\Macintoks\\Desktop\\StaminaGym\\StaminaGYM.API\\StaminaGYM.API\\Properties\\launchSettings.json",
+              "RelativeToolTip": "StaminaGYM.API\\Properties\\launchSettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAcAAAAxAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-05-27T14:35:47.337Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{34e76e81-ee4a-11d0-ae2e-00a0c90fffc3}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:1:0:{d212f56b-c48a-434c-a121-1c5d80b59b9f}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

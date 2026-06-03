@@ -1,3 +1,4 @@
+// ─── DASHBOARD.JS ───
 
 let authScreen, dashboardScreen, loginError, signupError;
 
@@ -7,10 +8,10 @@ window.addEventListener('DOMContentLoaded', () => {
   loginError      = document.getElementById('login-error');
   signupError     = document.getElementById('signup-error');
 
-  const user = getUser();
-  if (user) showDashboard(user);
+  initNavAuth();
 
-  renderBookings();
+  const user = getCurrentUser();
+  if (user) showDashboard(user);
 });
 
 function switchTab(tab) {
@@ -23,7 +24,6 @@ function switchTab(tab) {
   signupError.style.display = 'none';
 }
 
-
 function handleSignup(e) {
   e.preventDefault();
   const name     = document.getElementById('signup-name').value.trim();
@@ -34,63 +34,18 @@ function handleSignup(e) {
   const phone    = document.getElementById('signup-phone').value.trim();
   const location = document.getElementById('signup-location').value.trim();
 
-  // ── VALIDATION ──
-  if (name.length < 2) {
-    showError(signupError, '❌ Please enter your full name.');
-    return;
-  }
+  if (name.length < 2)                          return showError(signupError, '❌ Please enter your full name.');
+  if (!email.includes('@') || !email.includes('.')) return showError(signupError, '❌ Please enter a valid email.');
+  if (password.length < 6)                      return showError(signupError, '❌ Password must be at least 6 characters.');
+  if (!/[A-Z]/.test(password))                  return showError(signupError, '❌ Password must contain an uppercase letter.');
+  if (!/[0-9]/.test(password))                  return showError(signupError, '❌ Password must contain a number.');
+  if (!plan)                                    return showError(signupError, '❌ Please select a membership plan.');
+  if (!goal)                                    return showError(signupError, '❌ Please select a fitness goal.');
+  if (phone.length < 6)                         return showError(signupError, '❌ Please enter a valid phone number.');
+  if (location.length < 2)                      return showError(signupError, '❌ Please enter your location.');
 
-  if (!email.includes('@') || !email.includes('.')) {
-    showError(signupError, '❌ Please enter a valid email address.');
-    return;
-  }
-
-  if (password.length < 6) {
-    showError(signupError, '❌ Password must be at least 6 characters.');
-    return;
-  }
-
-  if (!/[A-Z]/.test(password)) {
-    showError(signupError, '❌ Password must contain at least one uppercase letter.');
-    return;
-  }
-
-  if (!/[0-9]/.test(password)) {
-    showError(signupError, '❌ Password must contain at least one number.');
-    return;
-  }
-
-  if (!plan) {
-    showError(signupError, '❌ Please select a membership plan.');
-    return;
-  }
-
-  if (!goal) {
-    showError(signupError, '❌ Please select a fitness goal.');
-    return;
-  }
-
-  if (phone.length < 6) {
-    showError(signupError, '❌ Please enter a valid phone number.');
-    return;
-  }
-
-  if (location.length < 2) {
-    showError(signupError, '❌ Please enter your city or location.');
-    return;
-  }
-
- const existing = getUser();
-if (existing && existing.email === email) {
-  showError(signupError, '❌ This email is already registered. Please sign in.');
-  return;
-}
-  const today = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-  localStorage.setItem('sg_user', JSON.stringify({
-    name, email, password, plan, goal,
-    phone, location, memberSince: today
-  }));
-
+  const success = registerUser({ name, email, password, plan, goal, phone, location });
+  if (!success) return showError(signupError, '❌ This email is already registered.');
 
   switchTab('login');
   loginError.style.display = 'block';
@@ -99,28 +54,28 @@ if (existing && existing.email === email) {
   document.getElementById('login-email').value = email;
 }
 
-
 function handleLogin(e) {
   e.preventDefault();
   const email    = document.getElementById('login-email').value.trim();
   const password = document.getElementById('login-password').value;
-  const user     = getUser();
 
-  if (!user || user.email !== email || user.password !== password) {
-    loginError.style.color = '#f97373';
-    showError(loginError, '❌ Invalid email or password.');
-    return;
+  if (!loginUser(email, password)) {
+    return showError(loginError, '❌ Invalid email or password.');
   }
-
-  showDashboard(user);
+  showDashboard(getCurrentUser());
 }
 
 function showDashboard(user) {
   authScreen.style.display      = 'none';
   dashboardScreen.style.display = 'flex';
 
-  // Header
-  document.getElementById('dashboard-username').textContent = user.name;
+  // Navbar
+  const navJoin = document.getElementById('nav-join');
+  const navUser = document.getElementById('nav-user');
+  const navName = document.getElementById('nav-username');
+  if (navJoin) navJoin.style.display = 'none';
+  if (navUser) navUser.style.display = 'flex';
+  if (navName) navName.textContent   = user.name.split(' ')[0];
 
   // Profile
   document.getElementById('profile-name').textContent     = user.name;
@@ -132,25 +87,29 @@ function showDashboard(user) {
   document.getElementById('profile-badge').textContent    = user.plan     || 'Member';
   document.getElementById('profile-phone').textContent    = user.phone    || 'Not set';
   document.getElementById('profile-location').textContent = user.location || 'Not set';
-
-  // Initials
-  document.getElementById('profile-initials').textContent = user.name
-    .split(' ')
-    .map(w => w[0])
-    .join('')
-    .toUpperCase();
+  document.getElementById('profile-initials').textContent = user.name.split(' ').map(w => w[0]).join('').toUpperCase();
 
   // Membership
   document.getElementById('membership-plan').textContent  = user.plan     || 'Basic';
   document.getElementById('membership-since').textContent = user.memberSince || 'N/A';
-}
 
+  // Load user's actual data
+  renderBookings();
+  renderPurchases();
+  renderWorkoutPlan();
+  renderProgress();
+  document.getElementById('profile-classes-attended').textContent = getMyBookings().length;
+}
 
 function handleLogout() {
+  logoutUser();
   authScreen.style.display      = 'flex';
   dashboardScreen.style.display = 'none';
+  const navJoin = document.getElementById('nav-join');
+  const navUser = document.getElementById('nav-user');
+  if (navJoin) navJoin.style.display = 'block';
+  if (navUser) navUser.style.display = 'none';
 }
-
 
 function showSection(name, btn) {
   document.querySelectorAll('.dash-main > div').forEach(s => s.style.display = 'none');
@@ -159,30 +118,14 @@ function showSection(name, btn) {
   btn.classList.add('active');
 }
 
-
-const defaultBookings = [
-  { id: 1, name: 'Strength Training', day: 'Monday',    time: '08:00', trainer: 'Mark' },
-  { id: 2, name: 'HIIT Burn',         day: 'Wednesday', time: '17:00', trainer: 'Sara' },
-  { id: 3, name: 'Yoga & Stretch',    day: 'Friday',    time: '10:00', trainer: 'Lena' },
-];
-
-function getBookings() {
-  const saved = localStorage.getItem('sg_bookings');
-  return saved ? JSON.parse(saved) : defaultBookings;
-}
-
-function saveBookings(bookings) {
-  localStorage.setItem('sg_bookings', JSON.stringify(bookings));
-}
-
+// ── Bookings ──
 function renderBookings() {
   const list     = document.getElementById('bookings-list');
-  const bookings = getBookings();
-
   if (!list) return;
+  const bookings = getMyBookings();
 
   if (bookings.length === 0) {
-    list.innerHTML = '<p style="color:var(--color-text-muted);font-size:var(--text-sm);">No bookings yet.</p>';
+    list.innerHTML = '<p style="color:var(--color-text-muted); padding:20px;">No bookings yet. Book a class or trainer session to get started!</p>';
     return;
   }
 
@@ -198,16 +141,199 @@ function renderBookings() {
 }
 
 function cancelBooking(id) {
-  let bookings = getBookings().filter(b => b.id !== id);
-  saveBookings(bookings);
+  removeBooking(id);
   renderBookings();
 }
 
-function getUser() {
-  return JSON.parse(localStorage.getItem('sg_user'));
+// ── Purchases ──
+function renderPurchases() {
+  const list = document.getElementById('purchases-list');
+  if (!list) return;
+  const purchases = getMyPurchases();
+
+  if (purchases.length === 0) {
+    list.innerHTML = '<p style="color:var(--color-text-muted); padding:20px;">No purchases yet. Visit the store to get started!</p>';
+    return;
+  }
+
+  list.innerHTML = purchases.map(p => `
+    <div class="purchase-card">
+      <div class="purchase-info">
+        <h4>${p.name}</h4>
+        <p>$${p.price} &nbsp;·&nbsp; ${p.purchasedAt}</p>
+      </div>
+    </div>
+  `).join('');
 }
 
 function showError(el, msg) {
-  el.textContent    = msg;
-  el.style.display  = 'block';
+  el.textContent   = msg;
+  el.style.display = 'block';
+  el.style.color   = '#f97373';
+}
+
+// ── Render workout plan in dashboard ──
+function renderWorkoutPlan() {
+  const user = getCurrentUser();
+  if (!user) return;
+
+  const data  = getUserData(user.email);
+  const plans = data.workoutPlans || [];
+
+  const emptyEl    = document.getElementById('workout-empty');
+  const selectorEl = document.getElementById('workout-selector');
+  const selectEl   = document.getElementById('plan-select');
+  const displayEl  = document.getElementById('dashboard-plan-display');
+
+  if (!emptyEl || !displayEl) return;
+
+  // No plans saved yet
+  if (plans.length === 0) {
+    emptyEl.style.display    = 'block';
+    selectorEl.style.display = 'none';
+    displayEl.innerHTML      = '';
+    return;
+  }
+
+  emptyEl.style.display = 'none';
+
+  // Populate dropdown if more than one plan
+  if (plans.length > 1) {
+    selectorEl.style.display = 'block';
+    selectEl.innerHTML = plans.map((plan, i) =>
+      `<option value="${i}">${plan.name} (${plan.date})</option>`
+    ).join('');
+    // Default to most recent
+    selectEl.value = plans.length - 1;
+  } else {
+    selectorEl.style.display = 'none';
+  }
+
+  // Show most recent plan by default
+  displayEl.innerHTML = plans[plans.length - 1].content;
+}
+
+// ── Load a specific plan from the dropdown ──
+function loadSelectedPlan() {
+  const user = getCurrentUser();
+  if (!user) return;
+
+  const data     = getUserData(user.email);
+  const plans    = data.workoutPlans || [];
+  const index    = parseInt(document.getElementById('plan-select').value);
+  const displayEl = document.getElementById('dashboard-plan-display');
+
+  if (plans[index]) displayEl.innerHTML = plans[index].content;
+}
+
+// ── Render all progress bars ──
+function renderProgress() {
+  const user = getCurrentUser();
+  if (!user) return;
+
+  const data      = getUserData(user.email);
+  const bookings  = getMyBookings().length;
+  const plans     = (data.workoutPlans || []).length;
+  const purchases = (data.purchases   || []).length;
+
+  // Plain stat counters
+  document.getElementById('stat-classes').textContent   = bookings;
+  document.getElementById('stat-plans').textContent     = plans;
+  document.getElementById('stat-purchases').textContent = purchases;
+
+  // Weight goal bar
+  const wg = data.weightGoal;
+  if (wg && wg.start && wg.current && wg.target) {
+    const totalNeeded = wg.start - wg.target;
+    const achieved    = wg.start - wg.current;
+    const pct = totalNeeded <= 0 ? 100
+              : Math.min(100, Math.max(0, Math.round((achieved / totalNeeded) * 100)));
+    document.getElementById('prog-weight-bar').style.width = pct + '%';
+    document.getElementById('prog-weight-pct').textContent = pct + '%';
+    document.getElementById('prog-weight-sub').textContent = `${wg.current}kg → ${wg.target}kg`;
+    document.getElementById('goal-weight-start').value     = wg.start;
+    document.getElementById('goal-weight-current').value   = wg.current;
+    document.getElementById('goal-weight-target').value    = wg.target;
+  }
+
+  // Strength goal bar
+  const sg = data.strengthGoal;
+  if (sg && sg.current && sg.target) {
+    const pct = Math.min(100, Math.round((sg.current / sg.target) * 100));
+    document.getElementById('prog-strength-bar').style.width = pct + '%';
+    document.getElementById('prog-strength-pct').textContent = pct + '%';
+    document.getElementById('prog-strength-sub').textContent =
+      `${sg.exercise || 'Lift'}: ${sg.current}kg → ${sg.target}kg`;
+    document.getElementById('goal-strength-exercise').value = sg.exercise || '';
+    document.getElementById('goal-strength-current').value  = sg.current;
+    document.getElementById('goal-strength-target').value   = sg.target;
+  }
+}
+
+// ── Save weight goal ──
+function saveWeightGoal() {
+  const user = getCurrentUser();
+  if (!user) return;
+
+  const start   = parseFloat(document.getElementById('goal-weight-start').value);
+  const current = parseFloat(document.getElementById('goal-weight-current').value);
+  const target  = parseFloat(document.getElementById('goal-weight-target').value);
+  const msg     = document.getElementById('weight-goal-msg');
+
+  if (!start || !current || !target) {
+    msg.textContent = '❌ Please fill in all three fields.';
+    msg.style.color = 'red';
+    return;
+  }
+
+  if (target >= start) {
+    msg.textContent = '❌ Target weight must be lower than starting weight.';
+    msg.style.color = 'red';
+    return;
+  }
+
+  if (current > start) {
+    msg.textContent = '❌ Current weight cannot be higher than starting weight.';
+    msg.style.color = 'red';
+    return;
+  }
+
+  const data      = getUserData(user.email);
+  data.weightGoal = { start, current, target };
+  saveUserData(user.email, data);
+
+  msg.textContent = '✅ Weight goal saved!';
+  msg.style.color = '#4ade80';
+  renderProgress();
+}
+
+// ── Save strength goal ──
+function saveStrengthGoal() {
+  const user = getCurrentUser();
+  if (!user) return;
+
+  const exercise = document.getElementById('goal-strength-exercise').value.trim();
+  const current  = parseFloat(document.getElementById('goal-strength-current').value);
+  const target   = parseFloat(document.getElementById('goal-strength-target').value);
+  const msg      = document.getElementById('strength-goal-msg');
+
+  if (!current || !target) {
+    msg.textContent = '❌ Please enter current and target 1RM.';
+    msg.style.color = 'red';
+    return;
+  }
+
+  if (current >= target) {
+    msg.textContent = '❌ Target 1RM must be higher than your current 1RM.';
+    msg.style.color = 'red';
+    return;
+  }
+
+  const data        = getUserData(user.email);
+  data.strengthGoal = { exercise, current, target };
+  saveUserData(user.email, data);
+
+  msg.textContent = '✅ Strength goal saved!';
+  msg.style.color = '#4ade80';
+  renderProgress();
 }

@@ -12,7 +12,11 @@
 --radius-full: 9999px;
 }
 
-
+.filters {
+  text-align: center;
+  margin: 20px;
+  padding-top: 100px; /* ← add this */
+}
 
 body {
 font-family: var(--font-body);
