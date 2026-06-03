@@ -1,3 +1,12 @@
+// ─── SCHEDULECLASSES.JS ───
+
+window.addEventListener('DOMContentLoaded', () => {
+  initNavAuth();
+  populateTrainerFilter();
+  filterClasses();
+});
+
+// ── Data ──
 const scheduleClassesData = [
   {
     id: 1,
@@ -163,34 +172,35 @@ const scheduleClassesData = [
   }
 ];
 
-const classGrid = document.getElementById("classGrid");
+// ── DOM references ──
+const classGrid        = document.getElementById("classGrid");
 const scheduleTableBody = document.getElementById("scheduleTableBody");
-const categoryTabs = document.querySelectorAll(".tab-btn");
-const searchInput = document.getElementById("searchInput");
-const dayFilter = document.getElementById("dayFilter");
+const categoryTabs     = document.querySelectorAll(".tab-btn");
+const searchInput      = document.getElementById("searchInput");
+const dayFilter        = document.getElementById("dayFilter");
 const difficultyFilter = document.getElementById("difficultyFilter");
-const trainerFilter = document.getElementById("trainerFilter");
-const sortFilter = document.getElementById("sortFilter");
-const resultsCount = document.getElementById("resultsCount");
-
-const classModal = document.getElementById("classModal");
-const modalBody = document.getElementById("modalBody");
-const closeModalBtn = document.getElementById("closeModalBtn");
-const modalOverlay = document.getElementById("modalOverlay");
+const trainerFilter    = document.getElementById("trainerFilter");
+const sortFilter       = document.getElementById("sortFilter");
+const resultsCount     = document.getElementById("resultsCount");
+const classModal       = document.getElementById("classModal");
+const modalBody        = document.getElementById("modalBody");
+const closeModalBtn    = document.getElementById("closeModalBtn");
+const modalOverlay     = document.getElementById("modalOverlay");
 
 let activeCategory = "all";
 
-function getBookedClasses() {
-  return JSON.parse(localStorage.getItem("bookedClasses")) || [];
+// ── Get classes booked by current user only ──
+function getMyBookedClassIds() {
+  const user = getCurrentUser();
+  if (!user) return [];
+  const bookings = getMyBookings();
+  // Match by class name since we store name in booking object
+  return bookings.map(b => b.classId).filter(Boolean);
 }
 
-function saveBookedClasses(bookedIds) {
-  localStorage.setItem("bookedClasses", JSON.stringify(bookedIds));
-}
-
+// ── Populate trainer filter dropdown ──
 function populateTrainerFilter() {
   const trainers = [...new Set(scheduleClassesData.map(item => item.trainer))];
-
   trainers.forEach(trainer => {
     const option = document.createElement("option");
     option.value = trainer;
@@ -200,44 +210,39 @@ function populateTrainerFilter() {
 }
 
 function difficultyOrder(level) {
-  if (level === "beginner") return 1;
+  if (level === "beginner")     return 1;
   if (level === "intermediate") return 2;
   return 3;
 }
 
+// ── Filter & sort ──
 function filterClasses() {
-  const searchValue = searchInput.value.trim().toLowerCase();
-  const selectedDay = dayFilter.value;
+  const searchValue      = searchInput.value.trim().toLowerCase();
+  const selectedDay      = dayFilter.value;
   const selectedDifficulty = difficultyFilter.value;
-  const selectedTrainer = trainerFilter.value;
-  const selectedSort = sortFilter.value;
+  const selectedTrainer  = trainerFilter.value;
+  const selectedSort     = sortFilter.value;
 
   let filtered = scheduleClassesData.filter(item => {
-    const matchesCategory = activeCategory === "all" || item.category === activeCategory;
-    const matchesSearch = item.name.toLowerCase().includes(searchValue);
-    const matchesDay = selectedDay === "all" || item.day === selectedDay;
+    const matchesCategory   = activeCategory === "all" || item.category === activeCategory;
+    const matchesSearch     = item.name.toLowerCase().includes(searchValue);
+    const matchesDay        = selectedDay === "all" || item.day === selectedDay;
     const matchesDifficulty = selectedDifficulty === "all" || item.difficulty === selectedDifficulty;
-    const matchesTrainer = selectedTrainer === "all" || item.trainer === selectedTrainer;
-
+    const matchesTrainer    = selectedTrainer === "all" || item.trainer === selectedTrainer;
     return matchesCategory && matchesSearch && matchesDay && matchesDifficulty && matchesTrainer;
   });
 
-  if (selectedSort === "time") {
-    filtered.sort((a, b) => a.time.localeCompare(b.time));
-  } else if (selectedSort === "difficulty") {
-    filtered.sort((a, b) => difficultyOrder(a.difficulty) - difficultyOrder(b.difficulty));
-  } else if (selectedSort === "popularity") {
-    filtered.sort((a, b) => b.popularity - a.popularity);
-  }
+  if (selectedSort === "time")       filtered.sort((a, b) => a.time.localeCompare(b.time));
+  else if (selectedSort === "difficulty") filtered.sort((a, b) => difficultyOrder(a.difficulty) - difficultyOrder(b.difficulty));
+  else if (selectedSort === "popularity") filtered.sort((a, b) => b.popularity - a.popularity);
 
   renderClasses(filtered);
   renderSchedule(filtered);
 }
 
+// ── Render class cards ──
 function renderClasses(data) {
-  const bookedClasses = getBookedClasses();
   classGrid.innerHTML = "";
-
   resultsCount.textContent = `${data.length} class${data.length === 1 ? "" : "es"} found`;
 
   if (!data.length) {
@@ -245,20 +250,20 @@ function renderClasses(data) {
       <div class="empty-state">
         <h3>No classes match your filters</h3>
         <p>Try changing the category, search term, or filters.</p>
-      </div>
-    `;
+      </div>`;
     return;
   }
 
+  const bookedIds = getMyBookedClassIds();
+
   data.forEach(item => {
     const percentage = Math.round((item.booked / item.capacity) * 100);
-    const isBooked = bookedClasses.includes(item.id);
-
-    const card = document.createElement("article");
-    card.className = "class-card";
+    const isBooked   = bookedIds.includes(item.id);
+    const card       = document.createElement("article");
+    card.className   = "class-card";
 
     card.innerHTML = `
-      <img class="class-image" src="${item.image}" alt="${item.name}">
+      <img class="class-image" src="${item.image}" alt="${item.name}" loading="lazy">
       <div class="class-content">
         <div class="class-top">
           <div>
@@ -267,103 +272,78 @@ function renderClasses(data) {
           </div>
           <span class="difficulty-badge ${item.difficulty}">${item.difficulty}</span>
         </div>
-
         <div class="class-meta">
-          <div class="meta-item">
-            <span class="meta-label">Duration</span>
-            <span class="meta-value">${item.duration} min</span>
-          </div>
-          <div class="meta-item">
-            <span class="meta-label">Trainer</span>
-            <span class="meta-value">${item.trainer}</span>
-          </div>
-          <div class="meta-item">
-            <span class="meta-label">Day</span>
-            <span class="meta-value">${item.day}</span>
-          </div>
-          <div class="meta-item">
-            <span class="meta-label">Time</span>
-            <span class="meta-value">${item.time}</span>
-          </div>
+          <div class="meta-item"><span class="meta-label">Duration</span><span class="meta-value">${item.duration} min</span></div>
+          <div class="meta-item"><span class="meta-label">Trainer</span><span class="meta-value">${item.trainer}</span></div>
+          <div class="meta-item"><span class="meta-label">Day</span><span class="meta-value">${item.day}</span></div>
+          <div class="meta-item"><span class="meta-label">Time</span><span class="meta-value">${item.time}</span></div>
         </div>
-
         <div class="capacity-row">
           <div class="capacity-top">
             <span>Capacity</span>
             <span>${item.booked}/${item.capacity} spots filled</span>
           </div>
           <div class="progress">
-            <div class="progress-fill" style="width: ${percentage}%"></div>
+            <div class="progress-fill" style="width:${percentage}%"></div>
           </div>
         </div>
-
         <div class="class-actions">
           <button class="btn btn-secondary details-btn" data-id="${item.id}">View Details</button>
-          ${
-            isBooked
-              ? `<span class="booked-state">Booked</span>`
-              : `<button class="btn btn-primary book-btn" data-id="${item.id}">Book This Class</button>`
+          ${isBooked
+            ? `<span class="booked-state">✔ Booked</span>`
+            : `<button class="btn btn-primary book-btn" data-id="${item.id}">Book This Class</button>`
           }
         </div>
-      </div>
-    `;
+      </div>`;
 
     classGrid.appendChild(card);
   });
 
-  document.querySelectorAll(".details-btn").forEach(button => {
-    button.addEventListener("click", () => openModal(Number(button.dataset.id)));
-  });
-
-  document.querySelectorAll(".book-btn").forEach(button => {
-    button.addEventListener("click", () => bookClass(Number(button.dataset.id)));
-  });
+  document.querySelectorAll(".details-btn").forEach(btn =>
+    btn.addEventListener("click", () => openModal(Number(btn.dataset.id)))
+  );
+  document.querySelectorAll(".book-btn").forEach(btn =>
+    btn.addEventListener("click", () => bookClass(Number(btn.dataset.id)))
+  );
 }
 
+// ── Render schedule table ──
 function renderSchedule(data) {
   scheduleTableBody.innerHTML = "";
 
   if (!data.length) {
-    scheduleTableBody.innerHTML = `
-      <tr>
-        <td colspan="6">No classes available for the selected filters.</td>
-      </tr>
-    `;
+    scheduleTableBody.innerHTML = `<tr><td colspan="6">No classes available for the selected filters.</td></tr>`;
     return;
   }
 
   data.forEach(item => {
     const row = document.createElement("tr");
-
     row.innerHTML = `
       <td>${item.day}</td>
       <td>${item.time}</td>
       <td>${item.name}</td>
       <td><span class="schedule-pill">${item.category}</span></td>
       <td>${item.trainer}</td>
-      <td><span class="difficulty-badge ${item.difficulty}">${item.difficulty}</span></td>
-    `;
-
+      <td><span class="difficulty-badge ${item.difficulty}">${item.difficulty}</span></td>`;
     scheduleTableBody.appendChild(row);
   });
 }
 
+// ── Open class detail modal ──
 function openModal(id) {
-  const item = scheduleClassesData.find(cls => cls.id === id);
-  const bookedClasses = getBookedClasses();
-  const isBooked = bookedClasses.includes(item.id);
+  const item     = scheduleClassesData.find(cls => cls.id === id);
+  const bookedIds = getMyBookedClassIds();
+  const isBooked = bookedIds.includes(item.id);
 
   modalBody.innerHTML = `
     <div class="modal-content-grid">
       <div>
-        <img class="modal-image" src="${item.image}" alt="${item.name}">
+        <img class="modal-image" src="${item.image}" alt="${item.name}" loading="lazy">
       </div>
-
       <div class="modal-copy">
         <span class="class-category">${item.category}</span>
         <h3 id="modalTitle">${item.name}</h3>
         <p>${item.description}</p>
-
         <ul class="modal-list">
           <li><strong>Trainer:</strong> ${item.trainer}</li>
           <li><strong>Trainer Bio:</strong> ${item.bio}</li>
@@ -373,15 +353,12 @@ function openModal(id) {
           <li><strong>Equipment Needed:</strong> ${item.equipment}</li>
           <li><strong>What to Bring:</strong> ${item.bring}</li>
         </ul>
-
-        ${
-          isBooked
-            ? `<span class="booked-state">Already Booked</span>`
-            : `<button class="btn btn-primary" id="modalBookBtn" data-id="${item.id}">Book This Class</button>`
+        ${isBooked
+          ? `<span class="booked-state">✔ Already Booked</span>`
+          : `<button class="btn btn-primary" id="modalBookBtn" data-id="${item.id}">Book This Class</button>`
         }
       </div>
-    </div>
-  `;
+    </div>`;
 
   classModal.classList.remove("hidden");
   classModal.setAttribute("aria-hidden", "false");
@@ -391,7 +368,7 @@ function openModal(id) {
   if (modalBookBtn) {
     modalBookBtn.addEventListener("click", () => {
       bookClass(Number(modalBookBtn.dataset.id));
-      openModal(Number(modalBookBtn.dataset.id));
+      openModal(Number(modalBookBtn.dataset.id)); // refresh modal to show booked state
     });
   }
 }
@@ -402,19 +379,34 @@ function closeModal() {
   document.body.style.overflow = "";
 }
 
+// ── Book a class — LOGIN REQUIRED ──
 function bookClass(id) {
-  const bookedClasses = getBookedClasses();
+  // ── Check login first ──
+  if (!requireLogin('⚠️ Please log in to book a class.')) return;
 
-  if (!bookedClasses.includes(id)) {
-    bookedClasses.push(id);
-    saveBookedClasses(bookedClasses);
-    alert("Class booked successfully!");
-    filterClasses();
-  } else {
+  const bookedIds = getMyBookedClassIds();
+
+  if (bookedIds.includes(id)) {
     alert("You already booked this class.");
+    return;
   }
+
+  const item = scheduleClassesData.find(cls => cls.id === id);
+
+  // ── Save to user's profile via auth.js ──
+  addBooking({
+    classId: item.id,
+    name:    item.name,
+    day:     item.day,
+    time:    item.time,
+    trainer: item.trainer
+  });
+
+  alert(`✅ "${item.name}" booked successfully!`);
+  filterClasses(); // re-render to show booked state
 }
 
+// ── Event listeners ──
 categoryTabs.forEach(tab => {
   tab.addEventListener("click", () => {
     categoryTabs.forEach(btn => btn.classList.remove("active"));
@@ -433,11 +425,6 @@ sortFilter.addEventListener("change", filterClasses);
 closeModalBtn.addEventListener("click", closeModal);
 modalOverlay.addEventListener("click", closeModal);
 
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && !classModal.classList.contains("hidden")) {
-    closeModal();
-  }
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && !classModal.classList.contains("hidden")) closeModal();
 });
-
-populateTrainerFilter();
-filterClasses();
