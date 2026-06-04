@@ -1,0 +1,155 @@
+﻿@{
+    ViewData["Title"] = "Trainers";
+}
+
+<link rel="stylesheet" href="~/css/Trainer.css" asp-append-version="true" />
+
+<main>
+
+    <div class="filters">
+        <button data-filter="all">All</button>
+        <button data-filter="strength">Strength</button>
+        <button data-filter="yoga">Yoga</button>
+        <button data-filter="cardio">Cardio</button>
+        <button data-filter="nutrition">Nutrition</button>
+    </div>
+
+    <section class="trainers-grid">
+
+        <div class="trainer-card" data-category="strength">
+            <img src="~/images/trainer1.jpg" alt="Trainer">
+            <h3>John Doe</h3>
+            <div class="badges"><span>Strength</span></div>
+            <div class="stars" data-rating="4"></div>
+            <p>5 Years Experience</p>
+            <button class="view-btn">View Profile</button>
+        </div>
+
+        <div class="trainer-card" data-category="yoga">
+            <img src="~/images/trainer2.jpg" alt="Trainer">
+            <h3>Jane Smith</h3>
+            <div class="badges"><span>Yoga</span></div>
+            <div class="stars" data-rating="5"></div>
+            <p>8 Years Experience</p>
+            <button class="view-btn">View Profile</button>
+        </div>
+
+        <div class="trainer-card" data-category="cardio">
+            <img src="~/images/trainer3.jpg" alt="Trainer">
+            <h3>Mike Johnson</h3>
+            <div class="badges"><span>Cardio</span></div>
+            <div class="stars" data-rating="5"></div>
+            <p>7 Years Experience</p>
+            <button class="view-btn">View Profile</button>
+        </div>
+
+        <div class="trainer-card" data-category="strength">
+            <img src="~/images/trainer4.jpg" alt="Trainer">
+            <h3>Emma Wilson</h3>
+            <div class="badges"><span>Strength</span></div>
+            <div class="stars" data-rating="5"></div>
+            <p>6 Years Experience</p>
+            <button class="view-btn">View Profile</button>
+        </div>
+
+        <div class="trainer-card" data-category="yoga">
+            <img src="~/images/trainer5.jpg" alt="Trainer">
+            <h3>Sum Tin-wong</h3>
+            <div class="badges"><span>Yoga</span></div>
+            <div class="stars" data-rating="5"></div>
+            <p>10 Years Experience</p>
+            <button class="view-btn">View Profile</button>
+        </div>
+
+        <div class="trainer-card" data-category="cardio">
+            <img src="~/images/trainer6.jpg" alt="Trainer">
+            <h3>Seo Min-jun</h3>
+            <div class="badges"><span>Cardio</span></div>
+            <div class="stars" data-rating="4"></div>
+            <p>3 Years Experience</p>
+            <button class="view-btn">View Profile</button>
+        </div>
+
+        <div class="trainer-card" data-category="nutrition">
+            <img src="~/images/trainer7.jpg" alt="Trainer">
+            <h3>Pedro</h3>
+            <div class="badges"><span>Nutrition</span></div>
+            <div class="stars" data-rating="5"></div>
+            <p>2 Years Experience</p>
+            <button class="view-btn">View Profile</button>
+        </div>
+
+        <div class="trainer-card" data-category="nutrition">
+            <img src="~/images/trainer8.jpg" alt="Trainer">
+            <h3>Maria Fernanda Dolores</h3>
+            <div class="badges"><span>Nutrition</span></div>
+            <div class="stars" data-rating="4"></div>
+            <p>1 Years Experience</p>
+            <button class="view-btn">View Profile</button>
+        </div>
+
+        <div class="trainer-card" data-category="strength">
+            <img src="~/images/trainer9.jpg" alt="Trainer">
+            <h3>Pirro Meta</h3>
+            <div class="badges"><span>Strength</span></div>
+            <div class="stars" data-rating="5"></div>
+            <p>4 Years Experience</p>
+            <button class="view-btn">View Profile</button>
+        </div>
+
+    </section>
+
+    <section class="spotlight">
+        <div class="spotlight-content">
+            <h2>Trainer of the Month</h2>
+            <div class="spotlight-card">
+                <img src="~/images/trainer5.jpg" alt="Featured">
+                <div class="spotlight-text">
+                    <h3>Sum Tin-wong</h3>
+                    <p>"Transforming lives through movement."</p>
+                    <button class="view-btn">Read Story</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <div id="booking-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-booking" style="float:right; cursor:pointer; font-size:28px;">&times;</span>
+            <h2 id="booking-title" style="color:var(--color-accent)">Book a Session</h2>
+            <p id="selected-trainer-name" style="margin-bottom:20px; font-weight:bold;"></p>
+            <form id="booking-form" class="booking-form">
+                <div class="form-group">
+                    <label>Your Full Name:</label>
+                    <input type="text" id="user-name" placeholder="Enter your name" required>
+                </div>
+                <div class="form-group">
+                    <label>Select Date:</label>
+                    <input type="date" id="booking-date" required>
+                </div>
+                <div class="form-group">
+                    <label>Select Time:</label>
+                    <input type="time" id="booking-time" required>
+                </div>
+                <button type="submit" class="confirm-btn">Confirm Request</button>
+            </form>
+            <div id="booking-success" style="display:none; text-align:center; padding:20px;">
+                <h2 style="color:#4CAF50;">✓ Requested!</h2>
+                <p>Thanks <span id="display-user-name" style="font-weight:bold; color:var(--color-accent);"></span>! Your trainer will contact you shortly.</p>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+@section Scripts {
+    <script src="~/js/auth.js"></script>
+    <script src="~/js/Trainer.js"></script>
+}

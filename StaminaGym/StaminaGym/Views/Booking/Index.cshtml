@@ -1,0 +1,45 @@
+﻿@model IEnumerable<StaminaGym.Models.Booking>
+@{
+    ViewData["Title"] = "My Bookings";
+}
+
+<h2>My Bookings</h2>
+<a asp-action="Create" class="btn btn-primary mb-3">Book a Class</a>
+
+@if (!Model.Any())
+{
+    <p>You have no bookings yet.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Class</th>
+                <th>Trainer</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Booked On</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var booking in Model)
+            {
+                <tr>
+                    <td>@booking.ClassName</td>
+                    <td>@booking.TrainerName</td>
+                    <td>@booking.Date</td>
+                    <td>@booking.Time</td>
+                    <td>@booking.BookedAt.ToString("dd/MM/yyyy")</td>
+                    <td>
+                        <form asp-action="Delete" asp-route-id="@booking.Id" method="post">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

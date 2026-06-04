@@ -1,0 +1,203 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+
+<!-- ── DASHBOARD SCREEN ── -->
+<div id="dashboard-screen">
+    <div class="dash-body">
+
+        <aside class="dash-sidebar">
+            <nav class="dash-nav">
+                <button class="dash-nav-item active" onclick="showSection('profile', this)">Profile</button>
+                <button class="dash-nav-item" onclick="showSection('bookings', this)">My Bookings</button>
+                <button class="dash-nav-item" onclick="showSection('purchases', this)">Purchases</button>
+                <button class="dash-nav-item" onclick="showSection('workout', this)">Workout Plan</button>
+                <button class="dash-nav-item" onclick="showSection('progress', this)">Progress</button>
+                <button class="dash-nav-item" onclick="showSection('membership', this)">Membership</button>
+            </nav>
+        </aside>
+
+        <div class="dash-main">
+
+            <!-- PROFILE -->
+            <div id="section-profile">
+                <h2 class="section-heading">My Profile</h2>
+                <div class="profile-card">
+                    <div class="profile-avatar">
+                        @(User.FindFirst(System.Security.Claims.ClaimTypes.GivenName)?.Value?.Substring(0, 1).ToUpper() ?? "?")
+                    </div>
+                    <div class="profile-info">
+                        <p class="profile-name">
+                            @(User.FindFirst(System.Security.Claims.ClaimTypes.GivenName)?.Value ?? "Member")
+                        </p>
+                        <p class="profile-email">@User.Identity.Name</p>
+                        <span class="profile-badge">Member</span>
+                    </div>
+                </div>
+                <div class="profile-details">
+                    <div class="detail-card">
+                        <h4>Fitness Goal</h4>
+                        <ul class="goals-list">
+                            <li>Stay consistent with training</li>
+                            <li>Maintain a healthy diet</li>
+                        </ul>
+                    </div>
+                    <div class="detail-card">
+                        <h4>Member Info</h4>
+                        <div class="info-row"><span>Member since</span><strong>@DateTime.Now.Year</strong></div>
+                        <div class="info-row"><span>Plan</span><strong>Standard</strong></div>
+                        <div class="info-row"><span>Classes attended</span><strong>0</strong></div>
+                    </div>
+                    <div class="detail-card">
+                        <h4>Contact</h4>
+                        <div class="info-row"><span>Email</span><strong>@User.Identity.Name</strong></div>
+                        <div class="info-row"><span>Phone</span><strong>-</strong></div>
+                        <div class="info-row"><span>Location</span><strong>-</strong></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BOOKINGS -->
+            <div id="section-bookings" style="display:none;">
+                <h2 class="section-heading">My Bookings</h2>
+                <div class="bookings-list" id="bookings-list"></div>
+            </div>
+
+            <!-- PURCHASES -->
+            <div id="section-purchases" style="display:none;">
+                <h2 class="section-heading">My Purchases</h2>
+                <div class="purchases-list" id="purchases-list"></div>
+            </div>
+
+            <!-- WORKOUT PLAN -->
+            <div id="section-workout" style="display:none;">
+                <h2 class="section-heading">Workout Plan</h2>
+                <div id="workout-empty" style="display:none;">
+                    <p style="color:var(--color-text-muted); padding:20px;">
+                        No saved workout plans yet.
+                        <a href="/Workout" style="color:var(--color-accent);">Go to the Workout Builder →</a>
+                    </p>
+                </div>
+                <div id="workout-selector" style="display:none; margin-bottom:20px;">
+                    <label for="plan-select" style="color:var(--color-text-muted); margin-right:10px;">Choose a plan:</label>
+                    <select id="plan-select" onchange="loadSelectedPlan()"
+                            style="padding:8px 12px; background:var(--color-surface); color:var(--color-text); border:1px solid var(--color-border); border-radius:6px;">
+                    </select>
+                </div>
+                <div id="dashboard-plan-display"></div>
+            </div>
+
+            <!-- PROGRESS -->
+            <div id="section-progress" style="display:none;">
+                <h2 class="section-heading">My Progress</h2>
+
+                <div class="dash-stats-row">
+                    <div class="stat-card">
+                        <span class="stat-number" id="stat-classes">0</span>
+                        <span class="stat-label">Classes Booked</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number" id="stat-plans">0</span>
+                        <span class="stat-label">Workout Plans Saved</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number" id="stat-purchases">0</span>
+                        <span class="stat-label">Store Purchases</span>
+                    </div>
+                </div>
+
+                <div class="progress-cards">
+                    <div class="progress-card">
+                        <div class="progress-label">
+                            <span>⚖️ Weight Goal</span>
+                            <span id="prog-weight-pct">Not set</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="prog-weight-bar" style="width:0%;"></div>
+                        </div>
+                        <small id="prog-weight-sub" style="color:var(--color-text-muted); font-size:0.8rem;">Set your goal below</small>
+                    </div>
+                    <div class="progress-card">
+                        <div class="progress-label">
+                            <span>🏋️ Strength Goal (1RM)</span>
+                            <span id="prog-strength-pct">Not set</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="prog-strength-bar" style="width:0%;"></div>
+                        </div>
+                        <small id="prog-strength-sub" style="color:var(--color-text-muted); font-size:0.8rem;">Set your goal below</small>
+                    </div>
+                </div>
+
+                <div class="progress-goal-forms">
+                    <div class="goal-form-card">
+                        <h4>⚖️ Weight Goal</h4>
+                        <div class="goal-inputs">
+                            <div class="form-group">
+                                <label>Starting Weight (kg)</label>
+                                <input type="number" id="goal-weight-start" placeholder="e.g. 90" min="1" />
+                            </div>
+                            <div class="form-group">
+                                <label>Current Weight (kg)</label>
+                                <input type="number" id="goal-weight-current" placeholder="e.g. 85" min="1" />
+                            </div>
+                            <div class="form-group">
+                                <label>Target Weight (kg)</label>
+                                <input type="number" id="goal-weight-target" placeholder="e.g. 75" min="1" />
+                            </div>
+                        </div>
+                        <button class="btn-primary" onclick="saveWeightGoal()">Save</button>
+                        <p class="goal-msg" id="weight-goal-msg"></p>
+                    </div>
+
+                    <div class="goal-form-card">
+                        <h4>🏋️ Strength Goal (1RM)</h4>
+                        <div class="goal-inputs">
+                            <div class="form-group">
+                                <label>Exercise (e.g. Bench Press)</label>
+                                <input type="text" id="goal-strength-exercise" placeholder="e.g. Bench Press" />
+                            </div>
+                            <div class="form-group">
+                                <label>Current 1RM (kg)</label>
+                                <input type="number" id="goal-strength-current" placeholder="e.g. 60" min="1" />
+                            </div>
+                            <div class="form-group">
+                                <label>Target 1RM (kg)</label>
+                                <input type="number" id="goal-strength-target" placeholder="e.g. 100" min="1" />
+                            </div>
+                        </div>
+                        <button class="btn-primary" onclick="saveStrengthGoal()">Save</button>
+                        <p class="goal-msg" id="strength-goal-msg"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MEMBERSHIP -->
+            <div id="section-membership" style="display:none;">
+                <h2 class="section-heading">Membership</h2>
+                <div class="membership-card">
+                    <div class="membership-top">
+                        <div>
+                            <p class="membership-label">Current Plan</p>
+                            <h3 class="membership-plan">Standard</h3>
+                        </div>
+                        <span class="membership-status">Active</span>
+                    </div>
+                    <div class="membership-details">
+                        <div class="info-row"><span>Member since</span><strong>@DateTime.Now.Year</strong></div>
+                        <div class="info-row"><span>Next billing</span><strong>July 1, 2026</strong></div>
+                        <div class="info-row"><span>Classes per month</span><strong>Unlimited</strong></div>
+                        <div class="info-row"><span>Personal trainer</span><strong>Included</strong></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/dashboard.js"></script>
+}

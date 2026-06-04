@@ -1,0 +1,154 @@
+﻿@{
+    ViewData["Title"] = "Home";
+}
+
+<section id="hero" class="hero">
+    <div class="hero-inner">
+        <div class="hero-text">
+            <p class="hero-eyebrow">Welcome to Stamina GYM</p>
+            <h1 class="hero-title">Push your limits. <br>Build your best self.</h1>
+            <p class="hero-subtitle">
+                Modern training facility with expert coaches, flexible classes, and tools that help you track real progress.
+            </p>
+            <div class="hero-actions">
+                <a asp-area="Account" asp-page="/Account/Register" class="btn btn-primary">Join Now</a>
+                <a href="/Schedule" class="btn btn-outline">View Classes</a>
+            </div>
+        </div>
+        <div class="hero-image">
+            <img src="~/images/gym1.jpg.jpeg" alt="Gym">
+        </div>
+    </div>
+</section>
+
+<section id="stats" class="stats">
+    <div class="stats-inner">
+        <div class="stats-item">
+            <span class="stats-number" data-target="350">0</span>
+            <span class="stats-label">Active Members</span>
+        </div>
+        <div class="stats-item">
+            <span class="stats-number" data-target="40">0</span>
+            <span class="stats-label">Weekly Classes</span>
+        </div>
+        <div class="stats-item">
+            <span class="stats-number" data-target="12">0</span>
+            <span class="stats-label">Certified Trainers</span>
+        </div>
+        <div class="stats-item">
+            <span class="stats-number" data-target="5">0</span>
+            <span class="stats-label">Years of Strength</span>
+        </div>
+    </div>
+</section>
+
+<section id="why-us" class="why-us">
+    <div class="why-inner">
+        <header class="why-header">
+            <h2 class="section-title">Serious results, friendly atmosphere.</h2>
+            <p class="section-subtitle">
+                We combine modern equipment, expert coaching, and flexible training options so you can train the way that works for you.
+            </p>
+        </header>
+        <div class="why-grid">
+            <article class="why-card">
+                <h3>24/7 Access</h3>
+                <p>Train on your schedule with secure entry and always-open facilities.</p>
+            </article>
+            <article class="why-card">
+                <h3>Expert Coaches</h3>
+                <p>Certified trainers ready to guide you, whether you're a beginner or advanced.</p>
+            </article>
+            <article class="why-card">
+                <h3>Modern Equipment</h3>
+                <p>From free weights to machines and turf area, everything you need in one place.</p>
+            </article>
+            <article class="why-card">
+                <h3>Student Friendly</h3>
+                <p>Plans designed for students with flexible pricing and schedules.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section id="classes" class="classes">
+    <div class="classes-inner">
+        <header class="classes-header">
+            <p class="section-eyebrow">Classes</p>
+            <h2 class="section-title">Train your way.</h2>
+            <p class="section-subtitle">Strength, conditioning, and recovery sessions led by our trainers.</p>
+        </header>
+        <div class="classes-grid">
+            <article class="class-card">
+                <h3>Strength</h3>
+                <div class="class-image">
+                    <img src="https://www.yanrefitness.com/wp-content/uploads/2023/07/luxury-gym-interior-design-3-1024x768.jpg" alt="Strength training">
+                </div>
+                <p>Barbells, dumbbells, and compound lifts to build serious strength.</p>
+            </article>
+            <article class="class-card">
+                <h3>HIIT</h3>
+                <div class="class-image">
+                    <img src="https://sweat440.com/wp-content/uploads/2023/05/hitt_class_sweat440.jpg" alt="HIIT workout class">
+                </div>
+                <p>High-intensity intervals to boost endurance and burn calories fast.</p>
+            </article>
+            <article class="class-card">
+                <h3>Mobility</h3>
+                <div class="class-image">
+                    <img src="https://www.dir.cat/blog/wp-content/uploads/2019/01/mobility-training-class-clubs-dir.jpg" alt="Mobility class">
+                </div>
+                <p>Improve flexibility, reduce stiffness, and recover better between sessions.</p>
+            </article>
+        </div>
+        <div class="classes-link">
+            <a href="/Schedule" class="btn btn-outline">View all classes</a>
+        </div>
+    </div>
+</section>
+
+<section id="testimonials" class="testimonials">
+    <div class="testimonials-inner">
+        <header class="testimonials-header">
+            <p class="section-eyebrow">Member Stories</p>
+            <h2 class="section-title">What our members say.</h2>
+            <p class="section-subtitle">Real people, real progress. Stamina GYM is built around a supportive community.</p>
+        </header>
+        <div class="testimonials-grid">
+            <article class="testimonial-card">
+                <p class="testimonial-text">"I finally found a gym where I'm not afraid of the weight room. The trainers actually teach you proper form."</p>
+                <p class="testimonial-name">Arben K.</p>
+                <p class="testimonial-role">Student • Strength Program</p>
+            </article>
+            <article class="testimonial-card">
+                <p class="testimonial-text">"The HIIT classes are intense but fun. I've got more energy during the day and feel way more confident."</p>
+                <p class="testimonial-name">Elira M.</p>
+                <p class="testimonial-role">Member • HIIT & Conditioning</p>
+            </article>
+            <article class="testimonial-card">
+                <p class="testimonial-text">"I joined for the student discount, stayed for the community. The gym feels like a second home now."</p>
+                <p class="testimonial-name">Klevis D.</p>
+                <p class="testimonial-role">Student • All Access</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section id="newsletter" class="newsletter">
+    <div class="newsletter-inner">
+        <div class="newsletter-text">
+            <p class="section-eyebrow">Newsletter</p>
+            <h2 class="section-title">Stay in the loop.</h2>
+            <p class="section-subtitle">Get updates on new classes, events, and special offers from Stamina GYM.</p>
+        </div>
+        <form class="newsletter-form" id="newsletter-form" novalidate>
+            <input type="email" id="newsletter-email" class="newsletter-input" placeholder="Enter your email" required />
+            <button type="submit" class="btn btn-primary">Subscribe</button>
+            <p class="newsletter-message" id="newsletter-message"></p>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/home.js"></script>
+}
