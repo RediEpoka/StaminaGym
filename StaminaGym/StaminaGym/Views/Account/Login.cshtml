@@ -1,0 +1,36 @@
+﻿@{
+    ViewData["Title"] = "Sign In";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="auth-section">
+    <div class="auth-card">
+        <div class="auth-logo">
+            <span class="logo-icon">S</span>
+            <span class="logo-text">STAMINA<strong>GYM</strong></span>
+        </div>
+
+        <div class="auth-tabs">
+            <a asp-controller="Account" asp-action="Login" class="auth-tab active">Sign In</a>
+            <a asp-controller="Account" asp-action="Register" class="auth-tab">Create Account</a>
+        </div>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="auth-error">@ViewBag.Error</div>
+        }
+
+        <form asp-controller="Account" asp-action="Login" method="post">
+            @Html.AntiForgeryToken()
+            <div class="auth-field">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" placeholder="you@example.com" required />
+            </div>
+            <div class="auth-field">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="Your password" required />
+            </div>
+            <button type="submit" class="btn btn-primary auth-btn">Sign In</button>
+        </form>
+    </div>
+</section>
